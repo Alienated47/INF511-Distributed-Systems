@@ -34,3 +34,5 @@ data/
 *.iml
 .bloop/
 .metals/
+dependency-reduced-pom.xml
+target/
