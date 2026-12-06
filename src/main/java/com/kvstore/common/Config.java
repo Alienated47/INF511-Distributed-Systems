@@ -32,6 +32,7 @@ public final class Config {
             Map.entry("protocol.maxLineBytes", "65536"),
             Map.entry("server.bindAddress", "127.0.0.1"),
             Map.entry("nodes", "127.0.0.1:5000,127.0.0.1:5001,127.0.0.1:5002"),
+            Map.entry("forward.timeoutMs", "2000"),
             Map.entry("replication.enabled", "false"),
             Map.entry("persistence.enabled", "true"),
             Map.entry("storage.dir", "data"));
@@ -46,6 +47,7 @@ public final class Config {
     private final int maxLineBytes;
     private final String bindAddress;
     private final List<NodeAddress> nodes;
+    private final int forwardTimeoutMs;
     private final boolean replicationEnabled;
     private final boolean persistenceEnabled;
     private final String storageDir;
@@ -57,6 +59,7 @@ public final class Config {
         this.storeMaxEntries = positiveInt(v, "store.maxEntries");
         this.maxLineBytes = positiveInt(v, "protocol.maxLineBytes");
         this.bindAddress = v.get("server.bindAddress");
+        this.forwardTimeoutMs = positiveInt(v, "forward.timeoutMs");
         this.replicationEnabled = bool(v, "replication.enabled");
         this.persistenceEnabled = bool(v, "persistence.enabled");
         this.storageDir = v.get("storage.dir");
@@ -158,6 +161,7 @@ public final class Config {
     public String bindAddress() { return bindAddress; }
     public List<NodeAddress> nodes() { return nodes; }
     public NodeAddress self() { return nodes.get(nodeId); }
+    public int forwardTimeoutMs() { return forwardTimeoutMs; }
     public boolean replicationEnabled() { return replicationEnabled; }
     public boolean persistenceEnabled() { return persistenceEnabled; }
     public String storageDir() { return storageDir; }
