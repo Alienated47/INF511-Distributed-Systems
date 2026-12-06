@@ -23,11 +23,11 @@ class KvClientTest {
 
     @Test
     void clientShouldSetGetAndHandleNotFound() throws Exception {
-        // Port 0: işletim sistemi rastgele boş bir port seçer
+        // port 0: the OS picks a free port
         try (ServerSocket serverSocket = new ServerSocket(0)) {
             int port = serverSocket.getLocalPort();
 
-            // Arka planda tek bağlantılık mini sahte TCP sunucu başlat
+            // start a tiny fake TCP server in the background that accepts one connection
             Thread serverThread = Thread.startVirtualThread(() -> {
                 Map<String, String> fakeDb = new HashMap<>();
                 try (Socket clientSocket = serverSocket.accept();
@@ -59,25 +59,25 @@ class KvClientTest {
                         writer.flush();
                     }
                 } catch (Exception ignored) {
-                    // Client bağlantıyı kapattığında döngü biter
+                    // the loop ends when the client closes the connection
                 }
             });
 
-            // Gerçek KvClient ile sahte sunucuya bağlan ve test et
+            // connect the real KvClient to the fake server and test it
             try (KvClient client = new KvClient("127.0.0.1", port)) {
                 client.connect();
 
-                // 1. SET testi
-                Message setRes = client.set("mesaj1", "Merhaba ben Ali");
+                // 1. SET test
+                Message setRes = client.set("message1", "Hello, I am Ali");
                 assertEquals("OK", setRes.status());
 
-                // 2. GET testi
-                Message getRes = client.get("mesaj1");
+                // 2. GET test
+                Message getRes = client.get("message1");
                 assertEquals("OK", getRes.status());
-                assertEquals("Merhaba ben Ali", getRes.value());
+                assertEquals("Hello, I am Ali", getRes.value());
 
-                // 3. Olmayan key (NOT_FOUND) testi
-                Message notFoundRes = client.get("olmayanKey");
+                // 3. missing key (NOT_FOUND) test
+                Message notFoundRes = client.get("missingKey");
                 assertEquals("ERR", notFoundRes.status());
                 assertEquals("NOT_FOUND", notFoundRes.code());
             }

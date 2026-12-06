@@ -19,7 +19,7 @@ public class JsonPersistence {
     private final int nodeId;
     private final ObjectMapper mapper;
 
-    // JSON dosyasının yapısını temsil eden record
+    // record representing the structure of the JSON file
     public record Snapshot(
         int nodeId,
         String savedAt,
@@ -42,18 +42,18 @@ public class JsonPersistence {
     }
 
     /**
-     * Açılışta veriyi diskten okuyup KeyValueStore'a yükler.
+     * On startup, reads the data from disk and loads it into the KeyValueStore.
      */
     public void load(KeyValueStore store) throws IOException {
         Path dataFile = getDataFilePath();
         if (!Files.exists(dataFile)) {
-            return; // Dosya yoksa sunucu boş başlar
+            return; // no file: the server starts empty
         }
 
         Snapshot snapshot = mapper.readValue(dataFile.toFile(), Snapshot.class);
         if (snapshot.nodeId() != this.nodeId) {
-            System.err.println("Uyari: Dosyadaki nodeId (" + snapshot.nodeId()
-                    + ") bu node ile (" + this.nodeId + ") eslesmiyor. Veri yuklenmedi.");
+            System.err.println("Warning: nodeId in file (" + snapshot.nodeId()
+                    + ") does not match this node (" + this.nodeId + "). Data not loaded.");
             return;
         }
 
@@ -63,7 +63,7 @@ public class JsonPersistence {
     }
 
     /**
-     * Kapanışta RAM'deki veriyi önce .tmp dosyasına yazıp atomik olarak asıl dosyaya taşır.
+     * On shutdown, writes the in-memory data to a .tmp file first, then atomically moves it over the real file.
      */
     public void save(KeyValueStore store) throws IOException {
         Files.createDirectories(storageDir);
@@ -83,28 +83,28 @@ public class JsonPersistence {
         Path tempFile = getTempFilePath();
         Path dataFile = getDataFilePath();
 
-        // 1. Önce geçici .tmp dosyasına yaz
+        // 1. write to the temporary .tmp file first
         mapper.writeValue(tempFile.toFile(), snapshot);
 
-        // 2. Atomik olarak asıl dosyanın yerine taşı
+        // 2. atomically replace the real file
         try {
             Files.move(tempFile, dataFile, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
         } catch (AtomicMoveNotSupportedException e) {
-            // İşletim sistemi ATOMIC_MOVE desteklemiyorsa standart taşıma yap
+            // fall back to a normal move if the OS doesn't support ATOMIC_MOVE
             Files.move(tempFile, dataFile, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 
     /**
-     * Sunucu kapanırken otomatik olarak save() metodunu çalıştıran shutdown hook kaydeder.
+     * Registers a shutdown hook that calls save() automatically when the server shuts down.
      */
     public void registerShutdownHook(KeyValueStore store) {
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             try {
                 save(store);
-                System.out.println("Veriler basariyla kaydedildi: " + getDataFilePath());
+                System.out.println("Data saved successfully: " + getDataFilePath());
             } catch (IOException e) {
-                System.err.println("Kapanista veri kaydedilemedi: " + e.getMessage());
+                System.err.println("Could not save data on shutdown: " + e.getMessage());
             }
         }));
     }

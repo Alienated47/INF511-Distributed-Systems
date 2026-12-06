@@ -25,7 +25,7 @@ public class LoadTest {
             }
         }
 
-        System.out.println("Yuk testi basliyor -> " + host + ":" + port + " | Istemci sayisi: " + clientCount);
+        System.out.println("Load test starting -> " + host + ":" + port + " | Clients: " + clientCount);
 
         AtomicInteger successCount = new AtomicInteger(0);
         AtomicInteger errorCount = new AtomicInteger(0);
@@ -66,15 +66,15 @@ public class LoadTest {
         }
 
         long elapsedMs = System.currentTimeMillis() - startTime;
-        int totalOps = clientCount * 2; // Her istemci 1 SET + 1 GET yapar
+        int totalOps = clientCount * 2; // each client does 1 SET + 1 GET
         double opsPerSec = elapsedMs > 0 ? (totalOps * 1000.0) / elapsedMs : totalOps;
 
-        System.out.println("========== YUK TESTI SONUCU ==========");
-        System.out.println("Toplam Istemci : " + clientCount);
-        System.out.println("Basarili       : " + successCount.get());
-        System.out.println("Hatali         : " + errorCount.get());
-        System.out.println("Toplam Sure    : " + elapsedMs + " ms");
-        System.out.printf("Hiz (Throughput): %.2f ops/sec%n", opsPerSec);
+        System.out.println("========== LOAD TEST RESULT ==========");
+        System.out.println("Total clients  : " + clientCount);
+        System.out.println("Successful     : " + successCount.get());
+        System.out.println("Failed         : " + errorCount.get());
+        System.out.println("Total time     : " + elapsedMs + " ms");
+        System.out.printf("Throughput     : %.2f ops/sec%n", opsPerSec);
         System.out.println("======================================");
     }
 }

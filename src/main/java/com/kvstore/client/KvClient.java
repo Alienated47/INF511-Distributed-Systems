@@ -29,7 +29,7 @@ public class KvClient implements AutoCloseable {
 
     public void connect() throws IOException {
         this.socket = new Socket();
-        // 5 saniye bağlantı zaman aşımı (sunucu kapalıysa sonsuza kadar beklemez)
+        // 5 second connect timeout (does not wait forever if the server is down)
         this.socket.connect(new InetSocketAddress(host, port), 5000);
         this.reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
         this.writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
@@ -45,19 +45,19 @@ public class KvClient implements AutoCloseable {
 
     private Message sendRequest(Message request) throws IOException {
         if (socket == null || socket.isClosed()) {
-            throw new IOException("Sunucuya bağlı değil.");
+            throw new IOException("Not connected to the server.");
         }
 
-        // NDJSON formatı: tek satır JSON + \n
+        // NDJSON format: one line of JSON + \n
         String json = mapper.writeValueAsString(request);
         writer.write(json);
         writer.write("\n");
         writer.flush();
 
-        // Sunucudan gelen tek satırlık JSON cevabını oku
+        // read the server's one-line JSON response
         String responseLine = reader.readLine();
         if (responseLine == null) {
-            throw new IOException("Sunucu bağlantıyı kapattı.");
+            throw new IOException("The server closed the connection.");
         }
 
         return mapper.readValue(responseLine.trim(), Message.class);

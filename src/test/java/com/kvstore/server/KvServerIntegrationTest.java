@@ -80,9 +80,9 @@ class KvServerIntegrationTest {
         startServer(256, 65536);
         try (KvClient client = new KvClient("127.0.0.1", port)) {
             client.connect();
-            assertEquals("OK", client.set("sehir", "Istanbul").status());
-            assertEquals("Istanbul", client.get("sehir").value());
-            assertEquals(ErrorCode.NOT_FOUND, client.get("yok").code());
+            assertEquals("OK", client.set("city", "Berlin").status());
+            assertEquals("Berlin", client.get("city").value());
+            assertEquals(ErrorCode.NOT_FOUND, client.get("missing").code());
             assertEquals(ErrorCode.KEY_TOO_LONG, client.set("a".repeat(17), "v").code());
         }
     }
@@ -90,7 +90,7 @@ class KvServerIntegrationTest {
     @Test
     void unicodeAndNewlinesSurviveTheRoundTrip() throws Exception {
         startServer(256, 65536);
-        String value = "Merhaba şğı İ 😀\nikinci satır \"tırnak\" \\ ters";
+        String value = "Grüße äöü ß 😀\nsecond line \"quotes\" \\ backslash";
         try (KvClient client = new KvClient("127.0.0.1", port)) {
             client.connect();
             assertEquals("OK", client.set("unicode", value).status());

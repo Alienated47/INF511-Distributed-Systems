@@ -11,7 +11,7 @@ public class ClientShell {
         String host = "127.0.0.1";
         int port = 5000;
 
-        // --host ve --port parametrelerini oku
+        // read --host and --port arguments
         for (int i = 0; i < args.length; i++) {
             if ("--host".equals(args[i]) && i + 1 < args.length) {
                 host = args[++i];
@@ -19,19 +19,19 @@ public class ClientShell {
                 try {
                     port = Integer.parseInt(args[++i]);
                 } catch (NumberFormatException e) {
-                    System.err.println("Hata: Gecersiz port numarasi: " + args[i]);
+                    System.err.println("Error: invalid port number: " + args[i]);
                     return;
                 }
             }
         }
 
-        System.out.println("Baglaniliyor: " + host + ":" + port + " ...");
+        System.out.println("Connecting to " + host + ":" + port + " ...");
 
         try (KvClient client = new KvClient(host, port);
              Scanner scanner = new Scanner(System.in)) {
 
             client.connect();
-            System.out.println("Baglandi! Komutlar: SET <key> <value> | GET <key> | EXIT");
+            System.out.println("Connected! Commands: SET <key> <value> | GET <key> | EXIT");
 
             while (true) {
                 System.out.print("> ");
@@ -45,7 +45,7 @@ public class ClientShell {
                 }
 
                 if ("EXIT".equalsIgnoreCase(line)) {
-                    System.out.println("Cikis yapiliyor...");
+                    System.out.println("Exiting...");
                     break;
                 }
 
@@ -53,12 +53,12 @@ public class ClientShell {
             }
 
         } catch (IOException e) {
-            System.err.println("Baglanti hatasi: " + e.getMessage());
+            System.err.println("Connection error: " + e.getMessage());
         }
     }
 
     private static void handleCommand(KvClient client, String line) {
-        // En fazla 3 parçaya böl: [KOMUT, KEY, VALUE (boşluk içerebilir)]
+        // split into at most 3 parts: [COMMAND, KEY, VALUE (may contain spaces)]
         String[] parts = line.split("\\s+", 3);
         String cmd = parts[0].toUpperCase();
 
@@ -66,7 +66,7 @@ public class ClientShell {
             switch (cmd) {
                 case "GET" -> {
                     if (parts.length < 2) {
-                        System.out.println("Kullanim: GET <key>");
+                        System.out.println("Usage: GET <key>");
                         return;
                     }
                     Message response = client.get(parts[1]);
@@ -74,16 +74,16 @@ public class ClientShell {
                 }
                 case "SET" -> {
                     if (parts.length < 3) {
-                        System.out.println("Kullanim: SET <key> <value>");
+                        System.out.println("Usage: SET <key> <value>");
                         return;
                     }
                     Message response = client.set(parts[1], parts[2]);
                     printResponse(response);
                 }
-                default -> System.out.println("Bilinmeyen komut. Kullanim: SET <key> <value> | GET <key> | EXIT");
+                default -> System.out.println("Unknown command. Usage: SET <key> <value> | GET <key> | EXIT");
             }
         } catch (IOException e) {
-            System.err.println("Iletisim hatasi: " + e.getMessage());
+            System.err.println("Communication error: " + e.getMessage());
         }
     }
 
@@ -95,9 +95,9 @@ public class ClientShell {
                 System.out.println("OK");
             }
         } else if ("ERR".equals(response.status())) {
-            System.out.println("HATA: " + response.code());
+            System.out.println("ERROR: " + response.code());
         } else {
-            System.out.println("Beklenmeyen cevap: " + response);
+            System.out.println("Unexpected response: " + response);
         }
     }
 }

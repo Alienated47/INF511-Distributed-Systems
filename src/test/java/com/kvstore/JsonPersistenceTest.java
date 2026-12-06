@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JsonPersistenceTest {
 
-    // Kişi A'nın kodu bitmeden test yapabilmek için basit sahte (mock) store
+    // simple mock store, so persistence can be tested without the real store
     static class MockStore implements KeyValueStore {
         private final Map<String, String> map = new HashMap<>();
 
@@ -52,35 +52,35 @@ class JsonPersistenceTest {
         JsonPersistence persistence = new JsonPersistence(tempDir.toString(), 0);
 
         MockStore storeToSave = new MockStore();
-        storeToSave.set("sehir", "Istanbul");
-        storeToSave.set("mesaj1", "Merhaba ben Ali");
+        storeToSave.set("city", "Berlin");
+        storeToSave.set("message1", "Hello, I am Ali");
 
-        // 1. Diske kaydet
+        // 1. save to disk
         persistence.save(storeToSave);
 
-        // Dosya oluştu mu ve .tmp dosyası temizlendi mi?
+        // was the file created and the .tmp file cleaned up?
         assertTrue(Files.exists(tempDir.resolve("node-0.json")));
         assertFalse(Files.exists(tempDir.resolve("node-0.json.tmp")));
 
-        // 2. Yeni boş bir store'a geri yükle
+        // 2. load back into a new empty store
         MockStore storeToLoad = new MockStore();
         persistence.load(storeToLoad);
 
         assertEquals(2, storeToLoad.size());
-        assertEquals(Optional.of("Istanbul"), storeToLoad.get("sehir"));
-        assertEquals(Optional.of("Merhaba ben Ali"), storeToLoad.get("mesaj1"));
+        assertEquals(Optional.of("Berlin"), storeToLoad.get("city"));
+        assertEquals(Optional.of("Hello, I am Ali"), storeToLoad.get("message1"));
     }
 
     @Test
     void loadShouldIgnoreFileWithWrongNodeId(@TempDir Path tempDir) throws Exception {
-        // node-0 için dosya oluştur ama içindeki nodeId'yi bilerek 99 yap
+        // create the file for node-0 but deliberately set nodeId to 99 inside
         Path fakeFile = tempDir.resolve("node-0.json");
         String wrongJson = """
                 {
                   "nodeId": 99,
                   "savedAt": "2026-12-05T10:00:00Z",
                   "count": 1,
-                  "entries": { "test": "deger" }
+                  "entries": { "test": "value" }
                 }
                 """;
         Files.writeString(fakeFile, wrongJson);
@@ -89,7 +89,7 @@ class JsonPersistenceTest {
         MockStore store = new MockStore();
         persistence.load(store);
 
-        // nodeId uyuşmadığı için yüklenmemiş olmalı
+        // must not be loaded because the nodeId does not match
         assertEquals(0, store.size());
     }
 }

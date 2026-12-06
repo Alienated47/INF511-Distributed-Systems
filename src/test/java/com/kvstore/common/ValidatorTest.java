@@ -46,8 +46,8 @@ class ValidatorTest {
 
     @Test
     void lengthCountsCharactersNotBytesOrUtf16Units() {
-        // 16 Turkish letters are 32 UTF-8 bytes but still 16 characters
-        assertEquals(Optional.empty(), max.validateKey("şığ".repeat(5) + "ş"));
+        // 16 German letters are 32 UTF-8 bytes but still 16 characters
+        assertEquals(Optional.empty(), max.validateKey("äöü".repeat(5) + "ß"));
         // an emoji is 1 character (2 UTF-16 units, 4 UTF-8 bytes)
         assertEquals(Optional.empty(), max.validateValue("😀".repeat(4080)));
         assertEquals(Optional.of(ErrorCode.VALUE_TOO_LONG), max.validateValue("😀".repeat(4081)));

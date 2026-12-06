@@ -22,13 +22,13 @@
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
 replay_pid*
-# Maven build çıktıları
+# Maven build output
 target/
 
-# Node veri dosyaları (Kalıcılık)
+# Node data files (persistence)
 data/
 
-# IDE dosyaları
+# IDE files
 .vscode/
 .idea/
 *.iml

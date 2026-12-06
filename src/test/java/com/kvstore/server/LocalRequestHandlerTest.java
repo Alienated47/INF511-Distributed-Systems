@@ -19,10 +19,10 @@ class LocalRequestHandlerTest {
 
     @Test
     void setThenGet() {
-        assertEquals("OK", handler.handle(Message.setRequest("sehir", "Istanbul")).status());
-        Message response = handler.handle(Message.getRequest("sehir"));
+        assertEquals("OK", handler.handle(Message.setRequest("city", "Berlin")).status());
+        Message response = handler.handle(Message.getRequest("city"));
         assertEquals("OK", response.status());
-        assertEquals("Istanbul", response.value());
+        assertEquals("Berlin", response.value());
     }
 
     @Test

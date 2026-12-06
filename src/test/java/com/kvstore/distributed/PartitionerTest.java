@@ -28,7 +28,7 @@ class PartitionerTest {
     void sameKeyAlwaysSameOwner() {
         Partitioner a = new Partitioner(3);
         Partitioner b = new Partitioner(3);
-        assertEquals(a.ownerOf("sehir"), b.ownerOf("sehir"));
+        assertEquals(a.ownerOf("city"), b.ownerOf("city"));
     }
 
     @Test
