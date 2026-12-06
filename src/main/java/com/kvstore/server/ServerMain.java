@@ -3,6 +3,7 @@ package com.kvstore.server;
 import com.kvstore.common.Config;
 import com.kvstore.common.KeyValueStore;
 import com.kvstore.common.Validator;
+import com.kvstore.distributed.DistributedRequestHandler;
 import com.kvstore.persistence.JsonPersistence;
 
 import java.io.IOException;
@@ -28,7 +29,7 @@ public final class ServerMain {
         JsonPersistence persistence = openPersistence(config, store);
 
         RequestHandler handler = new LocalRequestHandler(store, Validator.from(config));
-        // TODO person B: handler = new DistributedRequestHandler(config, handler);
+        handler = DistributedRequestHandler.from(config, handler);
 
         KvServer server = new KvServer(config.bindAddress(), config.self().port(), handler, config.maxLineBytes());
         try {
