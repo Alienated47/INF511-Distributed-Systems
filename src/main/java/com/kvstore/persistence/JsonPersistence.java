@@ -10,7 +10,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.Instant;
-import java.util.Collections;
 import java.util.Map;
 
 public class JsonPersistence {
@@ -69,9 +68,6 @@ public class JsonPersistence {
         Files.createDirectories(storageDir);
 
         Map<String, String> entries = store.getAll();
-        if (entries == null) {
-            entries = Collections.emptyMap();
-        }
 
         Snapshot snapshot = new Snapshot(
             this.nodeId,
@@ -93,19 +89,5 @@ public class JsonPersistence {
             // fall back to a normal move if the OS doesn't support ATOMIC_MOVE
             Files.move(tempFile, dataFile, StandardCopyOption.REPLACE_EXISTING);
         }
-    }
-
-    /**
-     * Registers a shutdown hook that calls save() automatically when the server shuts down.
-     */
-    public void registerShutdownHook(KeyValueStore store) {
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            try {
-                save(store);
-                System.out.println("Data saved successfully: " + getDataFilePath());
-            } catch (IOException e) {
-                System.err.println("Could not save data on shutdown: " + e.getMessage());
-            }
-        }));
     }
 }
