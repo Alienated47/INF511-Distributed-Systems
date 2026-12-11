@@ -1,26 +1,27 @@
 package com.kvstore.client;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kvstore.common.Message;
+import com.kvstore.common.Ndjson;
+import com.kvstore.common.NdjsonReader;
 
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
+import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 
 public class KvClient implements AutoCloseable {
 
+    // does not wait forever if the server is down
+    private static final int CONNECT_TIMEOUT_MS = 5000;
+    // largest possible response: a 4080-character value with JSON escaping stays well below this
+    private static final int MAX_RESPONSE_BYTES = 65536;
+
     private final String host;
     private final int port;
-    private final ObjectMapper mapper = new ObjectMapper();
 
     private Socket socket;
-    private BufferedReader reader;
-    private BufferedWriter writer;
+    private NdjsonReader reader;
+    private OutputStream out;
 
     public KvClient(String host, int port) {
         this.host = host;
@@ -29,10 +30,9 @@ public class KvClient implements AutoCloseable {
 
     public void connect() throws IOException {
         this.socket = new Socket();
-        // 5 second connect timeout (does not wait forever if the server is down)
-        this.socket.connect(new InetSocketAddress(host, port), 5000);
-        this.reader = new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
-        this.writer = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream(), StandardCharsets.UTF_8));
+        this.socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MS);
+        this.reader = new NdjsonReader(socket.getInputStream(), MAX_RESPONSE_BYTES);
+        this.out = socket.getOutputStream();
     }
 
     public Message set(String key, String value) throws IOException {
@@ -48,11 +48,7 @@ public class KvClient implements AutoCloseable {
             throw new IOException("Not connected to the server.");
         }
 
-        // NDJSON format: one line of JSON + \n
-        String json = mapper.writeValueAsString(request);
-        writer.write(json);
-        writer.write("\n");
-        writer.flush();
+        Ndjson.write(out, request);
 
         // read the server's one-line JSON response
         String responseLine = reader.readLine();
@@ -60,7 +56,7 @@ public class KvClient implements AutoCloseable {
             throw new IOException("The server closed the connection.");
         }
 
-        return mapper.readValue(responseLine.trim(), Message.class);
+        return Ndjson.parse(responseLine);
     }
 
     @Override

@@ -1,9 +1,9 @@
 package com.kvstore.server;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.kvstore.common.ErrorCode;
 import com.kvstore.common.Message;
+import com.kvstore.common.Ndjson;
 import com.kvstore.common.NdjsonReader;
 
 import java.io.Closeable;
@@ -12,7 +12,6 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
-import java.nio.charset.StandardCharsets;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -27,8 +26,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * except for an oversized line, where the connection is closed because framing is lost.
  */
 public final class KvServer implements AutoCloseable {
-
-    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final String bindAddress;
     private final int port;
@@ -128,13 +125,13 @@ public final class KvServer implements AutoCloseable {
                 try {
                     line = in.readLine();
                 } catch (NdjsonReader.LineTooLongException e) {
-                    write(out, Message.error(ErrorCode.BAD_REQUEST));
+                    Ndjson.write(out, Message.error(ErrorCode.BAD_REQUEST));
                     break;
                 }
                 if (line == null) {
                     break; // client closed the connection
                 }
-                write(out, process(line));
+                Ndjson.write(out, process(line));
             }
         } catch (IOException e) {
             // client disconnected or the server is shutting down: nothing to do
@@ -146,7 +143,7 @@ public final class KvServer implements AutoCloseable {
     private Message process(String line) {
         Message request;
         try {
-            request = MAPPER.readValue(line, Message.class);
+            request = Ndjson.parse(line);
         } catch (JsonProcessingException e) {
             return Message.error(ErrorCode.BAD_REQUEST);
         }
@@ -161,15 +158,6 @@ public final class KvServer implements AutoCloseable {
             e.printStackTrace();
             return Message.error(ErrorCode.INTERNAL_ERROR);
         }
-    }
-
-    private static void write(OutputStream out, Message message) throws IOException {
-        byte[] json = MAPPER.writeValueAsString(message).getBytes(StandardCharsets.UTF_8);
-        byte[] frame = new byte[json.length + 1]; // one write call, '\n' only (never "\r\n")
-        System.arraycopy(json, 0, frame, 0, json.length);
-        frame[json.length] = '\n';
-        out.write(frame);
-        out.flush();
     }
 
     private static void closeQuietly(Closeable closeable) {
