@@ -31,14 +31,11 @@ public final class DistributedRequestHandler implements RequestHandler {
     private final List<NodeAddress> nodes;
     private final int selfId;
 
-    public DistributedRequestHandler(RequestHandler local, Validator validator, Partitioner partitioner,
-                                     PeerClient peers, List<NodeAddress> nodes, int selfId) {
-        if (partitioner.nodeCount() != nodes.size()) {
-            throw new IllegalArgumentException("Partitioner and node list disagree on the number of nodes");
-        }
+    public DistributedRequestHandler(RequestHandler local, Validator validator, PeerClient peers,
+                                     List<NodeAddress> nodes, int selfId) {
         this.local = local;
         this.validator = validator;
-        this.partitioner = partitioner;
+        this.partitioner = new Partitioner(nodes.size());
         this.peers = peers;
         this.nodes = List.copyOf(nodes);
         this.selfId = selfId;
@@ -48,7 +45,6 @@ public final class DistributedRequestHandler implements RequestHandler {
         return new DistributedRequestHandler(
                 local,
                 Validator.from(config),
-                new Partitioner(config.nodes().size()),
                 new PeerClient(config.forwardTimeoutMs(), config.maxLineBytes()),
                 config.nodes(),
                 config.nodeId());

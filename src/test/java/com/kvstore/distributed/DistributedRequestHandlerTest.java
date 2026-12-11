@@ -40,7 +40,7 @@ class DistributedRequestHandlerTest {
         for (int id = 0; id < N; id++) {
             InMemoryKeyValueStore store = new InMemoryKeyValueStore(256);
             DistributedRequestHandler handler = new DistributedRequestHandler(
-                    new LocalRequestHandler(store, validator), validator, partitioner,
+                    new LocalRequestHandler(store, validator), validator,
                     new PeerClient(500, 65536), nodes, id);
             stores.add(store);
             handlers.add(handler);

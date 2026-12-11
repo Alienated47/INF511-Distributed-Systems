@@ -20,8 +20,4 @@ public final class Partitioner {
     public int ownerOf(String key) {
         return Math.floorMod(key.hashCode(), nodeCount);
     }
-
-    public int nodeCount() {
-        return nodeCount;
-    }
 }
