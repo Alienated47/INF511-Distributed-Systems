@@ -257,7 +257,7 @@ Each client opens its own connection and does one SET and one GET. The test prin
 ├── start-local.sh / .bat           start 3 local nodes
 ├── pom.xml                         Maven build (Java 21, Jackson, JUnit 5)
 └── src/main/java/com/kvstore/
-    ├── common/                     Config, Validator, Message, ErrorCode, NodeAddress, NdjsonReader, KeyValueStore
+    ├── common/                     Config, Validator, Message, ErrorCode, NodeAddress, Ndjson, NdjsonReader, KeyValueStore
     ├── server/                     ServerMain (entry point), KvServer (TCP), LocalRequestHandler, InMemoryKeyValueStore
     ├── distributed/                Partitioner, DistributedRequestHandler (routing), PeerClient (node-to-node)
     ├── persistence/                JsonPersistence
@@ -520,7 +520,7 @@ Jeder Client öffnet eine eigene Verbindung und führt ein SET und ein GET aus. 
 ├── start-local.sh / .bat           startet 3 lokale Knoten
 ├── pom.xml                         Maven-Build (Java 21, Jackson, JUnit 5)
 └── src/main/java/com/kvstore/
-    ├── common/                     Config, Validator, Message, ErrorCode, NodeAddress, NdjsonReader, KeyValueStore
+    ├── common/                     Config, Validator, Message, ErrorCode, NodeAddress, Ndjson, NdjsonReader, KeyValueStore
     ├── server/                     ServerMain (Einstiegspunkt), KvServer (TCP), LocalRequestHandler, InMemoryKeyValueStore
     ├── distributed/                Partitioner, DistributedRequestHandler (Weiterleitung), PeerClient (Knoten zu Knoten)
     ├── persistence/                JsonPersistence
